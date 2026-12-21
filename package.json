@@ -1,0 +1,24 @@
+{
+  "name": "team-kb",
+  "version": "1.0.0",
+  "description": "Team KB — 团队知识库管理系统。OpenSpec 规范驱动开发实战配套案例。",
+  "private": true,
+  "scripts": {
+    "start": "npm run dev",
+    "install:all": "cd client && npm install && cd ../server && npm install",
+    "dev:client": "cd client && npm start",
+    "dev:server": "cd server && npm start",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "stop:client": "cd client && npm stop",
+    "stop:server": "cd server && npm stop",
+    "stop": "npm run stop:server && npm run stop:client",
+    "build": "cd client && npm run build",
+    "db:init": "cd server && node src/db/init.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  },
+  "keywords": ["openspec", "sdd", "demo", "knowledge-base"],
+  "author": "李海武",
+  "license": "MIT"
+}

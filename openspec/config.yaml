@@ -1,0 +1,27 @@
+# Team KB — OpenSpec 配置
+schema: spec-driven
+
+context: |
+  Language: Chinese (Simplified)
+  All artifacts must be written in Simplified Chinese.
+  Keep technical terms like API, REST, JWT, GraphQL in English.
+  Code examples and file paths remain in English.
+
+  Tech stack: React 18, Node.js 20, Express 4.x, SQLite (better-sqlite3)
+  Auth: JWT token, bcryptjs password hashing
+  API style: RESTful JSON, base path /api/v1
+  Frontend routing: React Router v6
+  HTTP client: axios
+  项目目标: 团队知识库管理系统，支持文章创建、搜索和权限管理
+
+rules:
+  proposal:
+    - 使用简体中文撰写所有 artifact
+    - 明确 scope 和 non-scope 的边界
+  specs:
+    - 使用 GIVEN/WHEN/THEN 格式编写 Scenario
+    - 每个 Requirement 至少包含一个 Scenario
+  design:
+    - 技术决策需包含 alternatives considered
+  tasks:
+    - 使用 checkbox 格式: - [ ] X.Y 任务描述
