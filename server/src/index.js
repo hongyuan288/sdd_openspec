@@ -22,11 +22,21 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// TODO: 各模块路由将在后续章节中添加
-// - /api/v1/auth       (第4章 — 用户认证)
-// - /api/v1/articles   (第5章 — 文章 CRUD)
-// - /api/v1/search     (第6章 — 全文搜索)
-// - /api/v1/admin      (第8章 — 权限控制)
+// 认证模块
+const authRoutes = require('./routes/auth');
+app.use('/api/v1/auth', authRoutes);
+
+// 文章模块
+const articleRoutes = require('./routes/articles');
+app.use('/api/v1/articles', articleRoutes);
+
+// 搜索模块
+const searchRoutes = require('./routes/search');
+app.use('/api/v1/search', searchRoutes);
+
+// 管理员模块
+const adminRoutes = require('./routes/admin');
+app.use('/api/v1/admin', adminRoutes);
 
 app.listen(PORT, () => {
   console.log(`Team KB Server running on http://localhost:${PORT}`);

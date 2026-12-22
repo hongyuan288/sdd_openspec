@@ -44,6 +44,39 @@ function initDB() {
     );
   `);
 
+  // 为已有 users 表添加认证相关字段（兼容 init-team-kb 已创建的库）
+  try { db.exec(`ALTER TABLE users ADD COLUMN failed_attempts INTEGER DEFAULT 0`); } catch (_) {}
+  try { db.exec(`ALTER TABLE users ADD COLUMN locked_until DATETIME DEFAULT NULL`); } catch (_) {}
+
+  // 文章表索引
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_articles_author_id ON articles(author_id)`);
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status)`);
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_articles_created_at ON articles(created_at)`);
+
+  // FTS5 全文搜索 — 外部内容表模式，自动同步 articles 表
+  const ftsExisted = db.prepare(
+    `SELECT name FROM sqlite_master WHERE type='table' AND name='articles_fts'`
+  ).get();
+
+  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS articles_fts USING fts5(title, content, content='articles', content_rowid='id')`);
+
+  // 触发器：INSERT / DELETE / UPDATE 自动同步索引
+  try { db.exec(`CREATE TRIGGER IF NOT EXISTS articles_ai AFTER INSERT ON articles BEGIN
+    INSERT INTO articles_fts(rowid, title, content) VALUES (new.id, new.title, new.content);
+  END`); } catch (_) {}
+  try { db.exec(`CREATE TRIGGER IF NOT EXISTS articles_ad AFTER DELETE ON articles BEGIN
+    INSERT INTO articles_fts(articles_fts, rowid, title, content) VALUES('delete', old.id, old.title, old.content);
+  END`); } catch (_) {}
+  try { db.exec(`CREATE TRIGGER IF NOT EXISTS articles_au AFTER UPDATE ON articles BEGIN
+    INSERT INTO articles_fts(articles_fts, rowid, title, content) VALUES('delete', old.id, old.title, old.content);
+    INSERT INTO articles_fts(rowid, title, content) VALUES (new.id, new.title, new.content);
+  END`); } catch (_) {}
+
+  // 仅 FTS 表首次创建时重建索引（把已有文章导入），后续由触发器维护
+  if (!ftsExisted) {
+    try { db.exec(`INSERT INTO articles_fts(articles_fts) VALUES('rebuild')`); } catch (_) {}
+  }
+
   console.log('Database initialized at', DB_PATH);
   return db;
 }

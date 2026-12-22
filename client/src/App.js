@@ -1,30 +1,88 @@
 /**
- * Team KB App — 根组件
- *
- * TODO: 各模块组件将在后续章节中添加
- * - AuthProvider / Login / Register    (第4章)
- * - ArticleList / ArticleEditor        (第5章)
- * - SearchBar / SearchResults          (第6章)
- * - ThemeProvider / ThemeToggle        (第4章 Delta 示例)
- * - AdminRoute / RoleGuard             (第8章)
+ * Team KB App — 根组件（带主题、认证和路由）
  */
 import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { AuthProvider } from './contexts/AuthContext';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import ArticleListPage from './pages/ArticleListPage';
+import ArticleDetailPage from './pages/ArticleDetailPage';
+import ArticleEditorPage from './pages/ArticleEditorPage';
+import SearchResultsPage from './pages/SearchResultsPage';
+import AdminUsersPage from './pages/AdminUsersPage';
+import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
 
 function App() {
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Team KB</h1>
-        <p>团队知识库管理系统</p>
-      </header>
-      <main className="app-main">
-        <p>项目已就绪。后续功能模块将按章节通过 /opsx:apply 逐步实现。</p>
-        <p>参考《SDD 工程实战：用 OpenSpec 从零搭建真实项目》各章节进行操作。</p>
-        <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>
-          后端 API 已就绪：<code>GET /api/health</code> {'→ {\"status\":\"ok\"}'}
-        </p>
-      </main>
-    </div>
+    <BrowserRouter>
+      <ThemeProvider>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Layout><Navigate to="/articles" replace /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/articles"
+              element={
+                <ProtectedRoute>
+                  <Layout><ArticleListPage /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/articles/new"
+              element={
+                <ProtectedRoute>
+                  <Layout><ArticleEditorPage /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/articles/:id"
+              element={
+                <ProtectedRoute>
+                  <Layout><ArticleDetailPage /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/articles/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <Layout><ArticleEditorPage /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/search"
+              element={
+                <ProtectedRoute>
+                  <Layout><SearchResultsPage /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute>
+                  <Layout><AdminUsersPage /></Layout>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   );
 }
 
